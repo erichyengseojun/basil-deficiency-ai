@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basil Health Diagnosis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: #0a0f0d;
+    color: #e0e8e4;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid #1a2e22;
+    margin-bottom: 3rem;
+  }
+
+  header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #6fcf97;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+
+  header p {
+    font-size: 1rem;
+    color: #8ab89a;
+    margin-bottom: 0.3rem;
+  }
+
+  header .team {
+    font-size: 0.85rem;
+    color: #5a7a6a;
+    margin-top: 0.8rem;
+  }
+
+  /* Upload */
+  .upload-area {
+    background: #111a15;
+    border: 2px dashed #2a5e3a;
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 1.5rem;
+  }
+
+  .upload-area:hover, .upload-area.dragover {
+    border-color: #6fcf97;
+    background: #142a1c;
+  }
+
+  .upload-area svg {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 1rem;
+    color: #6fcf97;
+  }
+
+  .upload-area h2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #b0d4c0;
+    margin-bottom: 0.5rem;
+  }
+
+  .upload-area p {
+    font-size: 0.9rem;
+    color: #5a7a6a;
+  }
+
+  .upload-area .preview-img {
+    max-width: 300px;
+    max-height: 200px;
+    margin: 0 auto 1rem;
+    border-radius: 8px;
+    display: block;
+  }
+
+  #fileInput { display: none; }
+
+  .button-row {
+    display: flex;
+    gap: 0.8rem;
+    margin-bottom: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 0.8rem 1.8rem;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: #2a5e3a;
+    color: #e0e8e4;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #387a4a;
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:disabled {
+    background: #1a2e22;
+    color: #5a7a6a;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: #8ab89a;
+    border: 1px solid #2a5e3a;
+  }
+
+  .btn-secondary:hover {
+    background: #142a1c;
+    color: #b0d4c0;
+  }
+
+  /* Loading */
+  .loading {
+    text-align: center;
+    padding: 3rem 0;
+    display: none;
+  }
+
+  .loading.active { display: block; }
+
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid #1a2e22;
+    border-top-color: #6fcf97;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loading-text {
+    color: #8ab89a;
+    font-size: 0.95rem;
+  }
+
+  .loading-substeps {
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: #5a7a6a;
+  }
+
+  /* Results */
+  .results { display: none; }
+  .results.active { display: block; }
+
+  .pred-card {
+    background: #111a15;
+    border: 1px solid #1a2e22;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .pred-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .pred-class {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .pred-class-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+  }
+
+  .pred-class-icon.normal {
+    background: rgba(111, 207, 151, 0.2);
+    color: #6fcf97;
+  }
+
+  .pred-class-icon.p_deficient {
+    background: rgba(244, 67, 54, 0.2);
+    color: #ff7961;
+  }
+
+  .pred-class-text { display: flex; flex-direction: column; }
+  .pred-class-text .label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #5a7a6a;
+  }
+  .pred-class-text .value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #e0e8e4;
+  }
+
+  .confidence-badge {
+    padding: 0.4rem 1rem;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .confidence-badge.high {
+    background: rgba(111, 207, 151, 0.15);
+    color: #6fcf97;
+    border: 1px solid #2a5e3a;
+  }
+  .confidence-badge.medium {
+    background: rgba(255, 193, 7, 0.15);
+    color: #ffc107;
+    border: 1px solid #5a4a1a;
+  }
+  .confidence-badge.low {
+    background: rgba(244, 67, 54, 0.15);
+    color: #ff7961;
+    border: 1px solid #5a2a25;
+  }
+
+  .prob-bars { display: flex; flex-direction: column; gap: 0.8rem; }
+  .prob-bar { display: flex; align-items: center; gap: 1rem; }
+  .prob-bar-label { width: 100px; font-size: 0.9rem; color: #8ab89a; }
+  .prob-bar-track {
+    flex: 1;
+    height: 12px;
+    background: #1a2e22;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .prob-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.6s ease;
+  }
+  .prob-bar-fill.normal { background: linear-gradient(90deg, #2a5e3a, #6fcf97); }
+  .prob-bar-fill.p_deficient { background: linear-gradient(90deg, #5a2a25, #ff7961); }
+  .prob-bar-value {
+    width: 60px;
+    text-align: right;
+    font-weight: 600;
+    color: #e0e8e4;
+  }
+
+  .img-comparison {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .img-card {
+    background: #111a15;
+    border: 1px solid #1a2e22;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .img-card-header {
+    padding: 0.8rem 1rem;
+    background: #0f1612;
+    border-bottom: 1px solid #1a2e22;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #b0d4c0;
+  }
+  .img-card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+  }
+  .img-card-caption {
+    padding: 0.6rem 1rem;
+    font-size: 0.75rem;
+    color: #5a7a6a;
+    line-height: 1.4;
+  }
+
+  .explanation-card {
+    background: linear-gradient(135deg, #111a15 0%, #142a1c 100%);
+    border: 1px solid #2a5e3a;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .explanation-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #1a2e22;
+  }
+  .explanation-header .icon {
+    width: 36px;
+    height: 36px;
+    background: rgba(111, 207, 151, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+  .explanation-header h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #6fcf97;
+  }
+  .explanation-content {
+    color: #d0e0d6;
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+  .explanation-content h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #6fcf97;
+    margin: 1.5rem 0 0.6rem;
+    padding-left: 0.8rem;
+    border-left: 3px solid #6fcf97;
+  }
+  .explanation-content h2:first-child { margin-top: 0; }
+  .explanation-content p { margin-bottom: 0.8rem; }
+  .explanation-content ul { padding-left: 1.5rem; margin-bottom: 0.8rem; }
+  .explanation-content li { margin-bottom: 0.4rem; }
+  .explanation-content strong { color: #b0d4c0; }
+
+  .disclaimer {
+    background: #111a15;
+    border-left: 3px solid #5a4a1a;
+    border-radius: 4px;
+    padding: 1rem 1.2rem;
+    font-size: 0.8rem;
+    color: #8ab89a;
+    line-height: 1.6;
+  }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid #1a2e22;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #5a7a6a;
+  }
+  footer .info-row {
+    display: inline-flex;
+    gap: 2rem;
+    margin-top: 0.6rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  footer .info-row span strong { color: #8ab89a; }
+
+  .error {
+    background: rgba(244, 67, 54, 0.1);
+    border: 1px solid #5a2a25;
+    border-radius: 8px;
+    padding: 1rem;
+    color: #ff7961;
+    margin-top: 1rem;
+    display: none;
+  }
+  .error.active { display: block; }
+
+  @media (max-width: 768px) {
+    .container { padding: 1rem; }
+    header h1 { font-size: 1.6rem; }
+    .img-comparison { grid-template-columns: 1fr; }
+    .pred-header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <h1>🌿 Basil Health Diagnosis</h1>
+    <p>AI 기반 바질 인(P) 결핍 진단 시스템</p>
+    <p class="team">C조 · 박종윤 · 이요한 · 전채영 · 박주아 · 전형서</p>
+  </header>
+
+  <div class="upload-area" id="uploadArea">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+    </svg>
+    <h2 id="uploadTitle">바질 사진을 업로드하세요</h2>
+    <p id="uploadDesc">클릭하거나 사진을 끌어다 놓으세요 (jpg, png)</p>
+    <p style="font-size:0.8rem; color:#5a7a6a; margin-top:0.5rem;">
+  💡 위에서 내려다본 사진(top-down view)이 가장 정확합니다.
+</p>
+    <input type="file" id="fileInput" accept="image/*">
+  </div>
+
+  <div class="button-row">
+    <button class="btn btn-primary" id="analyzeBtn" disabled>분석 시작</button>
+    <button class="btn btn-secondary" id="resetBtn">초기화</button>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loadingText">분석 중입니다...</div>
+    <div class="loading-substeps">배경 처리 → 모델 추론 → Grad-CAM → {{ assistant_name }} 응답 생성</div>
+  </div>
+
+  <div class="error" id="error"></div>
+
+  <div class="results" id="results">
+
+    <div class="pred-card">
+      <div class="pred-header">
+        <div class="pred-class">
+          <div class="pred-class-icon" id="predIcon">🌱</div>
+          <div class="pred-class-text">
+            <span class="label">진단 결과</span>
+            <span class="value" id="predLabel">-</span>
+          </div>
+        </div>
+        <div class="confidence-badge" id="confBadge">-</div>
+      </div>
+      <div class="prob-bars">
+        <div class="prob-bar">
+          <span class="prob-bar-label">정상</span>
+          <div class="prob-bar-track">
+            <div class="prob-bar-fill normal" id="probNormalBar" style="width: 0%"></div>
+          </div>
+          <span class="prob-bar-value" id="probNormal">0%</span>
+        </div>
+        <div class="prob-bar">
+          <span class="prob-bar-label">인(P) 결핍</span>
+          <div class="prob-bar-track">
+            <div class="prob-bar-fill p_deficient" id="probDefBar" style="width: 0%"></div>
+          </div>
+          <span class="prob-bar-value" id="probDef">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="img-comparison">
+      <div class="img-card">
+        <div class="img-card-header">원본 이미지</div>
+        <img id="imgOriginal" src="" alt="원본">
+        <div class="img-card-caption">사용자가 업로드한 원본 사진</div>
+      </div>
+      <div class="img-card">
+        <div class="img-card-header">전처리 (회색+노이즈 배경)</div>
+        <img id="imgBgRemoved" src="" alt="배경 처리">
+        <div class="img-card-caption">rembg(U2-Net) + 회색+노이즈 배경 — 학습 데이터와 동일한 도메인 유지</div>
+      </div>
+      <div class="img-card">
+        <div class="img-card-header">Grad-CAM 시각화</div>
+        <img id="imgGradcam" src="" alt="Grad-CAM">
+        <div class="img-card-caption">붉은 영역 = 모델이 판단 근거로 본 부분</div>
+      </div>
+    </div>
+
+    <div class="explanation-card">
+      <div class="explanation-header">
+        <div class="icon">🌿</div>
+        <h3>{{ assistant_name }}</h3>
+      </div>
+      <div class="explanation-content" id="explanation"></div>
+    </div>
+
+    <div class="disclaimer">
+      <strong>⚠️ 안내:</strong> 본 시스템은 학부 PBL 연구용 데모이며, 진단 결과는 참고용입니다.
+      최종 판단과 조치는 사용자가 직접 확인 후 결정해야 합니다.
+    </div>
+
+  </div>
+
+  <footer>
+    <div>YOLOv8s-cls · rembg(U2-Net) · 회색+노이즈 배경 · {{ assistant_name }}</div>
+    <div class="info-row">
+      <span><strong>Model:</strong> YOLOv8s-cls v7 (v2 fine-tuned, 회색+노이즈 배경)</span>
+      <span><strong>Test Accuracy:</strong> 97.7%</span>
+      <span><strong>F1-Score (macro):</strong> 0.9773</span>
+      <span><strong>ROC-AUC:</strong> 0.9995</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const resetBtn = document.getElementById('resetBtn');
+const loading = document.getElementById('loading');
+const results = document.getElementById('results');
+const errorBox = document.getElementById('error');
+
+let selectedFile = null;
+
+uploadArea.addEventListener('click', () => fileInput.click());
+
+uploadArea.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadArea.classList.add('dragover');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+  uploadArea.classList.remove('dragover');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadArea.classList.remove('dragover');
+  if (e.dataTransfer.files.length) {
+    handleFile(e.dataTransfer.files[0]);
+  }
+});
+
+fileInput.addEventListener('change', (e) => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+});
+
+function handleFile(file) {
+  if (!file.type.startsWith('image/')) {
+    showError('이미지 파일만 업로드할 수 있습니다.');
+    return;
+  }
+  selectedFile = file;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    uploadArea.innerHTML = `
+      <img src="${e.target.result}" class="preview-img" alt="preview">
+      <h2>${file.name}</h2>
+      <p>다시 선택하려면 클릭하거나 파일을 끌어다 놓으세요</p>
+    `;
+  };
+  reader.readAsDataURL(file);
+  analyzeBtn.disabled = false;
+  hideError();
+}
+
+analyzeBtn.addEventListener('click', async () => {
+  if (!selectedFile) return;
+  loading.classList.add('active');
+  results.classList.remove('active');
+  hideError();
+  analyzeBtn.disabled = true;
+
+  const formData = new FormData();
+  formData.append('image', selectedFile);
+
+  try {
+    const res = await fetch('/analyze', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '알 수 없는 오류');
+    showResults(data);
+  } catch (err) {
+    showError('분석 실패: ' + err.message);
+  } finally {
+    loading.classList.remove('active');
+    analyzeBtn.disabled = false;
+  }
+});
+
+resetBtn.addEventListener('click', () => {
+  selectedFile = null;
+  fileInput.value = '';
+  uploadArea.innerHTML = `
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+    </svg>
+    <h2>바질 사진을 업로드하세요</h2>
+    <p>클릭하거나 사진을 끌어다 놓으세요 (jpg, png)</p>
+  `;
+  analyzeBtn.disabled = true;
+  results.classList.remove('active');
+  hideError();
+});
+
+function showResults(data) {
+  const p = data.prediction;
+  document.getElementById('predLabel').textContent = p.class_label;
+  document.getElementById('predIcon').textContent = p.class === 'normal' ? '✅' : '⚠️';
+  document.getElementById('predIcon').className = `pred-class-icon ${p.class}`;
+
+  document.getElementById('probNormal').textContent = (p.p_normal * 100).toFixed(1) + '%';
+  document.getElementById('probDef').textContent = (p.p_deficient * 100).toFixed(1) + '%';
+  setTimeout(() => {
+    document.getElementById('probNormalBar').style.width = (p.p_normal * 100) + '%';
+    document.getElementById('probDefBar').style.width = (p.p_deficient * 100) + '%';
+  }, 100);
+
+  const badge = document.getElementById('confBadge');
+  badge.textContent = '신뢰도: ' + p.confidence_label;
+  badge.className = 'confidence-badge ' + p.confidence_key;
+
+  document.getElementById('imgOriginal').src = data.original_image;
+  document.getElementById('imgBgRemoved').src = data.bg_removed_image;
+  document.getElementById('imgGradcam').src = data.gradcam_image;
+
+  document.getElementById('explanation').innerHTML = parseMarkdown(data.explanation);
+
+  results.classList.add('active');
+  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function parseMarkdown(md) {
+  let html = md;
+  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/(<li>.*?<\/li>(\s*<li>.*?<\/li>)*)/gs, '<ul>$1</ul>');
+  html = html.split(/\n\n+/).map(para => {
+    if (para.startsWith('<h2>') || para.startsWith('<ul>')) return para;
+    if (para.trim()) return '<p>' + para.replace(/\n/g, '<br>') + '</p>';
+    return '';
+  }).join('');
+  return html;
+}
+
+function showError(msg) {
+  errorBox.textContent = msg;
+  errorBox.classList.add('active');
+}
+
+function hideError() {
+  errorBox.classList.remove('active');
+}
+</script>
+
+</body>
+</html>

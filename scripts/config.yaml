@@ -1,0 +1,51 @@
+# config.yaml - v5 fine-tune (v2 가중치 기반 fine-tune)
+#
+# 변경 사항 (v4_nobg 대비):
+# - model.size: yolov8s-cls.pt → v2 best.pt (사전학습된 결핍 인식 능력 유지)
+# - epochs: 200 → 50 (fine-tune은 짧게)
+# - lr0: 0.0005 → 0.00005 (10배 작게, 기존 학습 망치지 않도록)
+# - 증강 강도 보수적 조정 (오프라인 증강 + 약한 온라인 증강 조합)
+# - imgsz: 384 유지 (해상도 효과 노림)
+
+seed: 42
+
+paths:
+  data_dir: "/home/dronesim/basil_project/basil_dataset_v4_graybg_augmented"
+  output_dir: "/home/dronesim/basil_project/outputs"
+  runs_dir: "/home/dronesim/basil_project/runs"
+
+model:
+  # ★ v2 가중치 경로 (서버에 옮긴 후 이 경로로 설정)
+  size: "/home/dronesim/basil_project/runs/basil_cls_mac_v2/weights/best.pt"
+  pretrained: true
+
+train:
+  epochs: 50              # ★ 200 → 50 (fine-tune)
+  batch: 32
+  imgsz: 384              # 해상도는 v3/v4와 동일하게 유지
+  patience: 20            # ★ 40 → 20
+  workers: 4
+  device: 0
+  optimizer: "AdamW"
+  lr0: 0.00005            # ★ 0.0005 → 0.00005 (fine-tune용 작은 lr)
+  lrf: 0.01
+  weight_decay: 0.0005
+  cos_lr: true
+  label_smoothing: 0.1
+  dropout: 0.3
+  save_period: -1
+
+augment:
+  flipud: 0.0             # 수직 플립 금지 (식물 자연 자세)
+  fliplr: 0.5             # 수평 플립 OK
+  degrees: 15             # ★ 25 → 15 (오프라인에서 이미 ±15° 적용됨)
+  translate: 0.1          # ★ 0.15 → 0.1
+  scale: 0.3              # ★ 0.5 → 0.3 (스케일 변동 줄임)
+  hsv_h: 0.015            # v2 수준 (색조)
+  hsv_s: 0.6              # v2 수준 (채도)
+  hsv_v: 0.4              # v2 수준 (명도)
+  erasing: 0.0            # 검은 사각형 금지 (rembg 검정 배경과 충돌)
+  auto_augment: "randaugment"
+  mixup: 0.1              # ★ 0.15 → 0.1 (살짝 줄임)
+
+experiment_name: "basil_cls_v7_graybg"

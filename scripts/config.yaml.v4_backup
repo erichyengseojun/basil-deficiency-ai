@@ -1,0 +1,42 @@
+# config.yaml
+seed: 42
+
+paths:
+  data_dir: "/home/dronesim/basil_project/basil_dataset_v3"
+  output_dir: "/home/dronesim/basil_project/outputs"
+  runs_dir: "/home/dronesim/basil_project/runs"
+
+model:
+  size: "yolov8s-cls.pt"
+  pretrained: true
+
+train:
+  epochs: 200
+  batch: 32
+  imgsz: 384
+  patience: 40
+  workers: 4
+  device: 0
+  optimizer: "AdamW"
+  lr0: 0.0005
+  lrf: 0.01
+  weight_decay: 0.0005
+  cos_lr: true
+  label_smoothing: 0.1
+  dropout: 0.3
+  save_period: -1
+
+augment:
+  flipud: 0.0              # ★ 0.3 → 0.0 (수직 플립 제거)
+  fliplr: 0.5
+  degrees: 25
+  translate: 0.15
+  scale: 0.5
+  hsv_h: 0.025             # ★ 0.015 → 0.025 (색조 다양화)
+  hsv_s: 0.7               # ★ 0.6 → 0.7 (채도 다양화)
+  hsv_v: 0.5               # ★ 0.4 → 0.5 (명도 다양화)
+  erasing: 0.0             # ★ 0.3 → 0.0 (검은 사각형 제거)
+  auto_augment: "randaugment"
+  mixup: 0.15
+
+experiment_name: "basil_cls_v4_enhanced"

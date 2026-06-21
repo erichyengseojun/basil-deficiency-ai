@@ -1,0 +1,34 @@
+# Python 캐시
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 가상 환경
+venv/
+env/
+.venv/
+
+# 환경 변수 (API 키 보호)
+.env
+*.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 학습 데이터셋 (너무 큼, 구글 드라이브로)
+dataset/
+
+# 업로드된 사진 (런타임 생성)
+basil_web/static/uploads/
+
+# YOLO 학습 중간 파일들 (best.pt만 유지)
+runs_*/weights/last.pt
+runs_*/weights/epoch*.pt
+runs_*/train/
+runs_*/val/
+
+# 큰 임시 파일
+*.zip
+*.tar.gz
